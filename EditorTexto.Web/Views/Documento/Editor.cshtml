@@ -1,0 +1,31 @@
+﻿@model EditorTexto.Services.DTOs.DocumentoEditorDto
+@{
+    ViewData["Title"] = Model.Titulo;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!--
+  Dados do documento embutidos como JSON para inicialização
+  instantânea do EditorApp.vue sem chamada de API extra.
+  O entry point editor.js lê este elemento via getElementById.
+-->
+<script id="editor-data" type="application/json">
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model, new System.Text.Json.JsonSerializerOptions
+    {
+          PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+    }))
+</script>
+
+<!-- Ponto de montagem do EditorApp.vue -->
+<div id="app-editor" style="height: calc(100vh - 52px); overflow: hidden;"></div>
+
+@section Scripts {
+    @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+    {
+        <script type="module" src="http://localhost:5173/src/entries/editor.js"></script>
+    }
+    else
+    {
+        <script type="module" src="~/dist/assets/editor.js" asp-append-version="true"></script>
+    }
+}

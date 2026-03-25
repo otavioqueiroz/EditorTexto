@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EditorTexto.Core/EditorTexto.Core.csproj" />
+  <Project Path="EditorTexto.Data/EditorTexto.Data.csproj" />
+  <Project Path="EditorTexto.Services/EditorTexto.Services.csproj" />
+  <Project Path="EditorTexto.Web/EditorTexto.Web.csproj" />
+</Solution>

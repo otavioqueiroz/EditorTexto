@@ -1,0 +1,36 @@
+﻿@model Microsoft.AspNetCore.Mvc.ProblemDetails
+@{
+    ViewData["Title"] = "Erro";
+}
+
+<div style="
+    display:         flex;
+    flex-direction:  column;
+    align-items:     center;
+    justify-content: center;
+    min-height:      60vh;
+    text-align:      center;
+    gap:             1rem;
+    ">
+    <div style="font-size: 4rem; color: var(--cor-borda);">&#9888;</div>
+
+    <h1 style="font-size: 1.4rem; color: var(--cor-primaria);">
+        Ocorreu um erro inesperado
+    </h1>
+
+    <p class="texto-suave" style="max-width: 480px;">
+        Não foi possível processar sua solicitação.
+        Se o problema persistir, entre em contato com o suporte técnico.
+    </p>
+
+    @if (Context.Request.Headers["X-Requested-With"] != "XMLHttpRequest")
+    {
+        <p class="texto-suave" style="font-size: 0.8rem;">
+            ID da requisição: <code>@Context.TraceIdentifier</code>
+        </p>
+    }
+
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primario">
+        ← Voltar ao Início
+    </a>
+</div>

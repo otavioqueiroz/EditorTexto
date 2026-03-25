@@ -1,0 +1,170 @@
+﻿@model IEnumerable<EditorTexto.Services.DTOs.DocumentoDto>
+@{
+    ViewData["Title"] = "Documentos";
+}
+
+@if (TempData["Sucesso"] is string msgSucesso)
+{
+    <div class="alerta alerta-sucesso">@msgSucesso</div>
+}
+@if (TempData["Erro"] is string msgErro)
+{
+    <div class="alerta alerta-erro">@msgErro</div>
+}
+@if (TempData["Aviso"] is string msgAviso)
+{
+    <div class="alerta alerta-aviso">@msgAviso</div>
+}
+
+<div class="page-header">
+    <h1>Documentos</h1>
+    <a asp-action="Novo" class="btn btn-primario">+ Novo Documento</a>
+</div>
+
+<!-- Filtros -->
+<form method="get" class="card mb-2">
+    <div class="form-linha form-linha-3">
+        <div class="form-grupo">
+            <label>Título</label>
+            <input class="form-controle"
+                   type="text"
+                   name="titulo"
+                   value="@ViewBag.FiltroTitulo"
+                   placeholder="Buscar por título..." />
+        </div>
+        <div class="form-grupo">
+            <label>Tipo de Ato</label>
+            <select class="form-controle" name="tipoAto">
+                <option value="">Todos</option>
+                @foreach (var tipo in (IEnumerable<EditorTexto.Core.Enums.TipoAto>)ViewBag.TiposAto)
+                {
+                    <option value="@((int)tipo)"
+                            selected="@(ViewBag.FiltroTipoAto == tipo)">
+                        @tipo
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="form-grupo">
+            <label>Status</label>
+            <select class="form-controle" name="status">
+                <option value="">Todos</option>
+                @foreach (var st in (IEnumerable<EditorTexto.Core.Enums.StatusDocumento>)ViewBag.StatusList)
+                {
+                    <option value="@((int)st)"
+                            selected="@(ViewBag.FiltroStatus == st)">
+                        @st
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+    <div style="display:flex; gap: 0.5rem; margin-top: 0.5rem;">
+        <button type="submit" class="btn btn-primario btn-sm">Filtrar</button>
+        <a asp-action="Index" class="btn btn-secundario btn-sm">Limpar</a>
+    </div>
+</form>
+
+<!-- Tabela -->
+@if (!Model.Any())
+{
+    <div class="card texto-centro" style="padding: 3rem;">
+        <p class="texto-suave">Nenhum documento encontrado.</p>
+        <a asp-action="Novo" class="btn btn-primario" style="margin-top: 1rem;">
+            Criar primeiro documento
+        </a>
+    </div>
+}
+else
+{
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Tipo</th>
+                    <th>Livro / Folha</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                    <th>Participantes</th>
+                    <th style="width: 140px;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var doc in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Visualizar" asp-route-id="@doc.Id">
+                                @doc.Titulo
+                            </a>
+                        </td>
+                        <td>@doc.TipoAtoDescricao</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(doc.NumeroLivro))
+                            {
+                                <span>Liv. @doc.NumeroLivro / Fl. @doc.Folha</span>
+                            }
+                            else
+                            {
+                                <span class="texto-suave">—</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge badge-@doc.Status.ToString().ToLower()">
+                                @doc.StatusDescricao
+                            </span>
+                        </td>
+                        <td>@doc.CriadoEm.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (doc.Participantes.Any())
+                            {
+                                <span title="@string.Join(", ", doc.Participantes.Select(p => p.NomeCompleto))">
+                                    @doc.Participantes.Count participante(s)
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="texto-suave">—</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="display:flex; gap: 0.4rem;">
+                                @if (doc.Status != EditorTexto.Core.Enums.StatusDocumento.Assinado &&
+                                                     doc.Status != EditorTexto.Core.Enums.StatusDocumento.Cancelado)
+                                {
+                                    <a asp-action="Editor"
+                                           asp-route-id="@doc.Id"
+                                           class="btn btn-secundario btn-sm"
+                                           title="Editar">
+                                        ✎
+                                    </a>
+                                }
+                                <a href="/api/documentos/@doc.Id/pdf"
+                                       class="btn btn-secundario btn-sm"
+                                       title="Baixar PDF"
+                                       target="_blank">
+                                    ⬇
+                                </a>
+                                @if (doc.Status == EditorTexto.Core.Enums.StatusDocumento.Rascunho)
+                                {
+                                    <form asp-action="Excluir"
+                                          asp-route-id="@doc.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Excluir este documento?')">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="btn btn-perigo btn-sm"
+                                                title="Excluir">
+                                            ✕
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,94 @@
+﻿@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="EditorTexto — Sistema de Edição de Documentos Notariais" />
+    <title>@ViewData["Title"] — EditorTexto</title>
+
+    <!--
+    main.js é o entry point global do Vite.
+    Em desenvolvimento, o Vite serve este arquivo com HMR pela porta 5173.
+    Em produção, o arquivo já está compilado em wwwroot/dist/main.js.
+  -->
+    @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+    {
+        <!-- Vite HMR client — necessário para hot reload em desenvolvimento -->
+        <script type="module" src="http://localhost:5173/@@vite/client"></script>
+        <script type="module" src="http://localhost:5173/src/entries/main.js"></script>
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/dist/assets/main.css" asp-append-version="true" />
+        <script type="module" src="~/dist/assets/main.js" asp-append-version="true"></script>
+    }
+</head>
+<body>
+
+    <!-- =====================================================
+       NAVBAR PRINCIPAL
+       ===================================================== -->
+    <nav class="navbar">
+        <div class="navbar-marca">
+            <a asp-controller="Home" asp-action="Index">
+                &#9998; EditorTexto
+            </a>
+        </div>
+
+        <ul class="navbar-menu">
+            <li>
+                <a asp-controller="Home" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "ativo" : "")">
+                    Início
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Documento" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Documento" ? "ativo" : "")">
+                    Documentos
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Modelo" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Modelo" ? "ativo" : "")">
+                    Modelos
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Snippet" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Snippet" ? "ativo" : "")">
+                    Snippets
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Pessoa" asp-action="Index"
+                       class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Pessoa" ? "ativo" : "")">
+                    Pessoas (Demo)
+                </a>
+            </li>
+        </ul>
+
+        <div class="navbar-info">
+            @Configuration["EditorTexto:NomeCartorio"]
+        </div>
+    </nav>
+
+    <!-- =====================================================
+       CONTEÚDO PRINCIPAL
+       ===================================================== -->
+    <main class="conteudo-principal">
+        @RenderBody()
+    </main>
+
+    <!-- =====================================================
+       RODAPÉ
+       ===================================================== -->
+    <footer class="rodape">
+        <span>EditorTexto v1.0 &mdash; Módulo Notarial .NET 8</span>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

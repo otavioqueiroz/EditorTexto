@@ -1,0 +1,125 @@
+﻿@model IEnumerable<EditorTexto.Services.DTOs.DocumentoDto>
+@{
+    ViewData["Title"] = "Início";
+}
+
+<div class="page-header">
+    <h1>Painel Principal</h1>
+    <a asp-controller="Documento" asp-action="Novo" class="btn btn-primario">
+        + Novo Documento
+    </a>
+</div>
+
+<!-- Cartões de resumo -->
+<div class="resumo-grid">
+    <div class="card resumo-card">
+        <div class="resumo-numero">@Model.Count()</div>
+        <div class="resumo-label">Total de Documentos</div>
+    </div>
+    <div class="card resumo-card">
+        <div class="resumo-numero">@Model.Count(d => d.Status == EditorTexto.Core.Enums.StatusDocumento.Rascunho)</div>
+        <div class="resumo-label">Rascunhos</div>
+    </div>
+    <div class="card resumo-card">
+        <div class="resumo-numero">@Model.Count(d => d.Status == EditorTexto.Core.Enums.StatusDocumento.EmRevisao)</div>
+        <div class="resumo-label">Em Revisão</div>
+    </div>
+    <div class="card resumo-card">
+        <div class="resumo-numero">@Model.Count(d => d.Status == EditorTexto.Core.Enums.StatusDocumento.Assinado)</div>
+        <div class="resumo-label">Assinados</div>
+    </div>
+</div>
+
+<!-- Documentos recentes -->
+<div class="card mt-3">
+    <p class="card-titulo">Documentos Recentes</p>
+
+    @if (!Model.Any())
+    {
+        <p class="texto-suave texto-centro" style="padding: 2rem 0;">
+            Nenhum documento encontrado. Crie o primeiro clicando em "Novo Documento".
+        </p>
+    }
+    else
+    {
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>Título</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                    <th>Participantes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var doc in Model.OrderByDescending(d => d.CriadoEm).Take(10))
+                {
+                    <tr>
+                        <td>@doc.Titulo</td>
+                        <td class="texto-suave">@doc.TipoAtoDescricao</td>
+                        <td>
+                            <span class="badge badge-@doc.Status.ToString().ToLower().Replace(" ", "-")">
+                                @doc.StatusDescricao
+                            </span>
+                        </td>
+                        <td class="texto-suave">@doc.CriadoEm.ToString("dd/MM/yyyy")</td>
+                        <td class="texto-suave">@doc.Participantes.Count pessoa(s)</td>
+                        <td>
+                            <a asp-controller="Documento"
+                                   asp-action="Editor"
+                                   asp-route-id="@doc.Id"
+                                   class="btn btn-secundario btn-sm">
+                                Abrir
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.Count() > 10)
+        {
+            <div class="mt-2 texto-centro">
+                <a asp-controller="Documento" asp-action="Index" class="btn btn-secundario btn-sm">
+                    Ver todos os @Model.Count() documentos
+                </a>
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .resumo-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
+    .resumo-card {
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    .resumo-numero {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--cor-primaria);
+        line-height: 1;
+    }
+
+    .resumo-label {
+        font-size: 0.82rem;
+        color: var(--cor-texto-suave);
+        margin-top: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    @@media (max-width: 768px) {
+        .resumo-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>

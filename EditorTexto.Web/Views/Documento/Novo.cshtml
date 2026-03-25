@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Novo Documento";
+    var modelos = ViewBag.Modelos as IEnumerable<EditorTexto.Services.DTOs.ModeloDto>
+                  ?? Enumerable.Empty<EditorTexto.Services.DTOs.ModeloDto>();
+}
+
+<div class="page-header">
+    <h1>Novo Documento</h1>
+    <a asp-action="Index" class="btn btn-secundario">← Voltar</a>
+</div>
+
+<div class="novo-grid">
+
+    <!-- Coluna: A partir de modelo -->
+    <div class="card">
+        <p class="card-titulo">A partir de um Modelo</p>
+        <p class="texto-suave mb-2">
+            Selecione um modelo pré-configurado para iniciar com o texto
+            base e os snippets já disponíveis.
+        </p>
+
+        @if (!modelos.Any())
+        {
+            <p class="texto-suave texto-centro" style="padding: 1.5rem 0;">
+                Nenhum modelo ativo cadastrado.
+                <br />
+                <a asp-controller="Modelo" asp-action="Index">
+                    Gerenciar modelos
+                </a>
+            </p>
+        }
+        else
+        {
+            <div class="modelos-lista">
+                @foreach (var modelo in modelos)
+                {
+                    <a asp-action="NovoDeModelo"
+                           asp-route-modeloId="@modelo.Id"
+                           class="modelo-item">
+                        <span class="modelo-tipo">@modelo.TipoAtoDescricao</span>
+                        <span class="modelo-nome">@modelo.Nome</span>
+                        @if (!string.IsNullOrEmpty(modelo.Descricao))
+                        {
+                            <span class="modelo-desc">@modelo.Descricao</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Coluna: Em branco -->
+    <div class="card texto-centro" style="display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:1rem; min-height: 280px;">
+        <div style="font-size: 3rem; color: var(--cor-borda);">&#9998;</div>
+        <p class="card-titulo" style="border:none; margin:0; padding:0;">
+            Documento em Branco
+        </p>
+        <p class="texto-suave">
+            Inicie com uma página vazia e escreva livremente,
+            sem estrutura pré-definida.
+        </p>
+        <a asp-action="NovoEmBranco" class="btn btn-primario">
+            Criar em Branco
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .novo-grid {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .modelos-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .modelo-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--radius);
+        text-decoration: none;
+        transition: border-color var(--transicao), box-shadow var(--transicao);
+        cursor: pointer;
+    }
+
+        .modelo-item:hover {
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 3px rgba(26,58,92,0.08);
+        }
+
+    .modelo-tipo {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--cor-primaria);
+    }
+
+    .modelo-nome {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--cor-texto);
+    }
+
+    .modelo-desc {
+        font-size: 0.82rem;
+        color: var(--cor-texto-suave);
+    }
+
+    @@media (max-width: 800px) {
+        .novo-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

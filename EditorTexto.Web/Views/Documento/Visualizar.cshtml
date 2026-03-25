@@ -1,0 +1,196 @@
+﻿@model EditorTexto.Services.DTOs.DocumentoEditorDto
+@{
+    ViewData["Title"] = "Visualizar — " + Model.Titulo;
+}
+
+<div class="page-header">
+    <h1>@Model.Titulo</h1>
+    <div class="flex gap-1">
+        <a asp-controller="Documento"
+               asp-action="Editor"
+               asp-route-id="@Model.Id"
+               class="btn btn-secundario">
+            ✎ Editar
+        </a>
+        <a href="/api/documentos/@Model.Id/pdf"
+               class="btn btn-primario"
+               target="_blank">
+            ⬇ Baixar PDF
+        </a>
+    </div>
+</div>
+
+<div class="visualizar-grid">
+
+    <!-- Coluna: Metadados -->
+    <div>
+        <div class="card mb-2">
+            <p class="card-titulo">Identificação do Ato</p>
+            <table class="tabela-meta">
+                <tr>
+                    <th>Tipo</th>
+                    <td>@Model.TipoAto</td>
+                </tr>
+                <tr>
+                    <th>Status</th>
+                    <td>
+                        <span class="badge badge-@Model.Status.ToString().ToLower()">
+                            @Model.Status
+                        </span>
+                    </td>
+                </tr>
+                @if (!string.IsNullOrEmpty(Model.NumeroLivro))
+                {
+                    <tr><th>Livro</th><td>@Model.NumeroLivro</td></tr>
+                }
+                @if (!string.IsNullOrEmpty(Model.Folha))
+                {
+                    <tr><th>Folha</th><td>@Model.Folha</td></tr>
+                }
+                @if (!string.IsNullOrEmpty(Model.Termo))
+                {
+                    <tr><th>Termo</th><td>@Model.Termo</td></tr>
+                }
+                @if (!string.IsNullOrEmpty(Model.ModeloNome))
+                {
+                    <tr><th>Modelo</th><td>@Model.ModeloNome</td></tr>
+                }
+            </table>
+        </div>
+
+        @if (Model.Participantes.Any())
+        {
+            <div class="card mb-2">
+                <p class="card-titulo">Participantes</p>
+                @foreach (var p in Model.Participantes.OrderBy(x => x.Ordem))
+                {
+                    <div class="participante-item">
+                        <span class="participante-papel">@p.TipoParticipante</span>
+                        <span class="participante-nome">@p.NomeCompleto</span>
+                        <span class="texto-suave">@p.Cpf</span>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.Imoveis.Any())
+        {
+            <div class="card mb-2">
+                <p class="card-titulo">Imóveis</p>
+                @foreach (var i in Model.Imoveis)
+                {
+                    <div class="participante-item">
+                        <span class="participante-papel">@i.Papel</span>
+                        <span class="participante-nome">@i.Descricao</span>
+                        <span class="texto-suave">Mat. @i.Matricula</span>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.Veiculos.Any())
+        {
+            <div class="card">
+                <p class="card-titulo">Veículos</p>
+                @foreach (var v in Model.Veiculos)
+                {
+                    <div class="participante-item">
+                        <span class="participante-papel">@v.Papel</span>
+                        <span class="participante-nome">@v.Descricao</span>
+                        <span class="texto-suave">Placa: @v.Placa</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Coluna: Prévia do documento -->
+    <div class="card pagina-a4-preview">
+        <div class="a4-conteudo">
+            @Html.Raw(Model.DocumentoHtml ?? "<p style='color:#999'>Sem conteúdo.</p>")
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .visualizar-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .tabela-meta {
+        width: 100%;
+        font-size: 0.875rem;
+        border-collapse: collapse;
+    }
+
+        .tabela-meta th {
+            text-align: left;
+            padding: 0.4rem 0.5rem 0.4rem 0;
+            color: var(--cor-texto-suave);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            width: 90px;
+            vertical-align: top;
+        }
+
+        .tabela-meta td {
+            padding: 0.4rem 0;
+            color: var(--cor-texto);
+            vertical-align: top;
+        }
+
+    .participante-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--cor-borda);
+    }
+
+        .participante-item:last-child {
+            border-bottom: none;
+        }
+
+    .participante-papel {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--cor-primaria);
+    }
+
+    .participante-nome {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .pagina-a4-preview {
+        background: white;
+        padding: 3cm 2.5cm;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.12);
+        min-height: 29.7cm;
+    }
+
+    .a4-conteudo {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 12pt;
+        line-height: 1.5;
+        color: #111;
+    }
+
+        .a4-conteudo p {
+            margin-bottom: 0.75em;
+            text-align: justify;
+        }
+
+    @@media (max-width: 900px) {
+        .visualizar-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
